@@ -1,7 +1,7 @@
 //! The settings page, which is also the first-launch welcome.
 
 use super::*;
-use crate::settings::Settings;
+use crate::settings::{Appearance, Settings};
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::{Selectable, Sizable};
 
@@ -64,6 +64,28 @@ impl Humon {
                     })),
             );
         }
+
+        let picked = self.settings.appearance();
+        let appearances = crate::ui::segmented("appearance")
+            .children(Appearance::ALL.iter().map(|a| {
+                let label = match a {
+                    Appearance::System => t!("settings.appearance_system"),
+                    Appearance::Light => t!("settings.appearance_light"),
+                    Appearance::Dark => t!("settings.appearance_dark"),
+                };
+                Button::new(SharedString::from(format!("appearance-{a:?}")))
+                    .label(label)
+                    .selected(*a == picked)
+            }))
+            .on_click(cx.listener(|this, clicked: &Vec<usize>, window, cx| {
+                if let Some(&ix) = clicked.first() {
+                    this.settings.appearance = Some(Appearance::ALL[ix]);
+                    this.save_settings();
+                    show_appearance(Appearance::ALL[ix], window, cx);
+                }
+                cx.notify();
+            }));
+        let appearance = section(t!("settings.appearance"), border, panel).child(appearances);
 
         let chosen = self.settings.schema_sample();
         let samples = crate::ui::segmented("sample-size")
@@ -255,6 +277,7 @@ impl Humon {
                         .gap_4()
                         .child(header)
                         .when(self.welcome, |d| d.child(welcome))
+                        .child(appearance)
                         .child(language)
                         .child(tabs)
                         .child(editor)

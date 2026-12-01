@@ -6,6 +6,9 @@ All notable changes to humon. The format follows
 
 ## [Unreleased]
 
+- Light or dark in settings, or follow the system (the default), which is
+  now followed while humon is open too; it is the first thing the welcome asks
+
 ## [0.1.7] - 2026-10-13
 
 - Open tabs come back on the next launch, with their queries, views and

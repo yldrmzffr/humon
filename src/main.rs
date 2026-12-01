@@ -23,7 +23,6 @@ mod tab;
 mod ui;
 mod version;
 
-use gpui_kit::component::Theme;
 use gpui_kit::*;
 
 // Every file in locales/ becomes a selectable language; see locales/en.yml.
@@ -62,10 +61,7 @@ fn main() {
                 ..Default::default()
             },
             cx,
-            |window, cx| {
-                Theme::sync_system_appearance(Some(window), cx);
-                cx.new(|cx| app::Humon::new(window, cx))
-            },
+            |window, cx| cx.new(|cx| app::Humon::new(window, cx)),
         )
         .expect("failed to open window");
         cx.activate(true);

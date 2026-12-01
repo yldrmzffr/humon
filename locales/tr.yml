@@ -136,6 +136,10 @@ palette.empty: Eşleşme yok
 tab.shell: ">_ Shell"
 
 settings.title: Ayarlar
+settings.appearance: "Görünüm"
+settings.appearance_system: "Sistem"
+settings.appearance_light: "Açık"
+settings.appearance_dark: "Koyu"
 settings.language: Dil
 settings.contribute: Dilin yok mu? locales/en.yml dosyasını locales/<kod>.yml olarak kopyala, çevir ve pull request gönder.
 settings.updates: Güncellemeler

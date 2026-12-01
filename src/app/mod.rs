@@ -4,9 +4,9 @@
 use std::future::Future;
 use std::sync::Arc;
 
-use gpui_kit::component::ActiveTheme;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
+use gpui_kit::component::{ActiveTheme, Theme};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use mongodb::Client;
@@ -177,6 +177,9 @@ pub fn format_size(bytes: u64) -> String {
 
 impl Humon {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let settings = Settings::load_from(&Settings::default_path()).unwrap_or_default();
+        settings.apply();
+        show_appearance(settings.appearance(), window, cx);
         let form_name = cx.new(|cx| InputState::new(window, cx).placeholder(t!("form.name")));
         let form_uri = cx.new(|cx| InputState::new(window, cx).placeholder(t!("form.uri")));
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(t!("sidebar.search")));
@@ -202,8 +205,6 @@ impl Humon {
                 _ => {}
             },
         );
-        let settings = Settings::load_from(&Settings::default_path()).unwrap_or_default();
-        settings.apply();
         if settings.check_updates() {
             Self::check_for_update(cx);
         }
@@ -244,6 +245,10 @@ impl Humon {
             (session, None)
         };
         let load_error = load_error.or(skipped);
+        // Following the system means following it while open, too.
+        let appearance_sub = cx.observe_window_appearance(window, |this, window, cx| {
+            show_appearance(this.settings.appearance(), window, cx)
+        });
         let quit_sub = cx.on_app_quit(|this: &mut Self, cx| {
             this.persist_session(cx);
             async {}
@@ -296,7 +301,7 @@ impl Humon {
                 include_bytes!("../../assets/logo-64.png").to_vec(),
             )),
             session_broken,
-            _subscriptions: [search_sub, palette_sub, quit_sub]
+            _subscriptions: [search_sub, palette_sub, quit_sub, appearance_sub]
                 .into_iter()
                 .chain(form_subs)
                 .collect(),
@@ -534,6 +539,14 @@ impl Render for Humon {
             )
             // Painted last so it sits above everything else.
             .when(self.palette_open, |d| d.child(self.render_quick_open(cx)))
+    }
+}
+
+/// Shows `appearance`, which may be to follow the system's.
+pub(crate) fn show_appearance(appearance: settings::Appearance, window: &mut Window, cx: &mut App) {
+    let mode = appearance.mode(window.appearance().into());
+    if cx.theme().mode != mode {
+        Theme::change(mode, Some(window), cx);
     }
 }
 

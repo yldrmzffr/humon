@@ -1,8 +1,9 @@
-//! App settings (language, update checks, schema sample size), stored next to the saved connections.
+//! App settings (appearance, language, update checks, schema sample size), stored next to the saved connections.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use gpui_kit::component::ThemeMode;
 use serde::{Deserialize, Serialize};
 
 use crate::files;
@@ -20,11 +21,37 @@ pub fn warnings_on() -> bool {
     WARNINGS.load(Ordering::Relaxed)
 }
 
+/// Light or dark, or whichever the system is in.
+#[derive(Serialize, Deserialize, Default, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(rename_all = "snake_case")]
+pub enum Appearance {
+    #[default]
+    System,
+    Light,
+    Dark,
+}
+
+impl Appearance {
+    pub const ALL: [Appearance; 3] = [Appearance::System, Appearance::Light, Appearance::Dark];
+
+    /// The theme to show while the system is in `system`.
+    pub fn mode(self, system: ThemeMode) -> ThemeMode {
+        match self {
+            Appearance::System => system,
+            Appearance::Light => ThemeMode::Light,
+            Appearance::Dark => ThemeMode::Dark,
+        }
+    }
+}
+
 #[derive(Serialize, Deserialize, Default, Clone)]
 pub struct Settings {
     /// Locale code such as "en" or "tr"; None follows the system language.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub language: Option<String>,
+    /// Light, dark or the system's; None follows the system.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub appearance: Option<Appearance>,
     /// Whether to ask GitHub for a newer release on start; None means yes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub check_updates: Option<bool>,
@@ -55,6 +82,10 @@ pub struct Settings {
 pub const MAX_SCHEMA_SAMPLE: u32 = 100_000;
 
 impl Settings {
+    pub fn appearance(&self) -> Appearance {
+        self.appearance.unwrap_or_default()
+    }
+
     pub fn check_updates(&self) -> bool {
         self.check_updates.unwrap_or(true)
     }
@@ -192,6 +223,18 @@ mod tests {
     }
 
     #[test]
+    fn appearance_follows_the_system_unless_chosen() {
+        use gpui_kit::component::ThemeMode::{Dark, Light};
+        assert_eq!(Settings::default().appearance(), Appearance::System);
+        assert_eq!(Appearance::System.mode(Dark), Dark);
+        assert_eq!(Appearance::System.mode(Light), Light);
+        assert_eq!(Appearance::Light.mode(Dark), Light, "a choice beats the system");
+        assert_eq!(Appearance::Dark.mode(Light), Dark);
+        let saved: Settings = serde_json::from_str(r#"{"appearance": "dark"}"#).unwrap();
+        assert_eq!(saved.appearance(), Appearance::Dark);
+    }
+
+    #[test]
     fn schema_discovery_is_on_unless_turned_off() {
         assert!(Settings::default().discover_schema());
         let off = Settings {
@@ -227,6 +270,7 @@ mod tests {
         assert_eq!(Settings::load_from(&path).unwrap().language, None);
         Settings {
             language: Some("tr".into()),
+            appearance: Some(Appearance::Light),
             check_updates: Some(false),
             schema_sample: Some(500),
             discover_schema: Some(false),
@@ -240,6 +284,7 @@ mod tests {
         .unwrap();
         let loaded = Settings::load_from(&path).unwrap();
         assert_eq!(loaded.language.as_deref(), Some("tr"));
+        assert_eq!(loaded.appearance(), Appearance::Light);
         assert!(!loaded.check_updates(), "every setting survives a save");
         assert_eq!(loaded.schema_sample(), 500);
         assert!(!loaded.is_first_launch(false));

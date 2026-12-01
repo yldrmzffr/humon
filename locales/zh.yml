@@ -138,6 +138,10 @@ palette.empty: 没有匹配项
 tab.shell: ">_ Shell"
 
 settings.title: 设置
+settings.appearance: "外观"
+settings.appearance_system: "跟随系统"
+settings.appearance_light: "浅色"
+settings.appearance_dark: "深色"
 settings.language: 语言
 settings.contribute: 没有你的语言？将 locales/en.yml 复制为 locales/<code>.yml，翻译后提交 pull request。
 settings.updates: 更新

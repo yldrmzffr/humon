@@ -138,6 +138,10 @@ palette.empty: لا توجد نتائج
 tab.shell: ">_ الطرفية"
 
 settings.title: الإعدادات
+settings.appearance: "المظهر"
+settings.appearance_system: "النظام"
+settings.appearance_light: "فاتح"
+settings.appearance_dark: "داكن"
 settings.language: اللغة
 settings.contribute: لغتك غير موجودة؟ انسخ locales/en.yml إلى locales/<code>.yml، وترجمه وأرسل طلب سحب (pull request).
 settings.updates: التحديثات

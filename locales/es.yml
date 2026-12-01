@@ -138,6 +138,10 @@ palette.empty: Sin resultados
 tab.shell: ">_ Shell"
 
 settings.title: Ajustes
+settings.appearance: "Apariencia"
+settings.appearance_system: "Sistema"
+settings.appearance_light: "Claro"
+settings.appearance_dark: "Oscuro"
 settings.language: Idioma
 settings.contribute: ¿Falta tu idioma? Copia locales/en.yml a locales/<code>.yml, tradúcelo y envía un pull request.
 settings.updates: Actualizaciones

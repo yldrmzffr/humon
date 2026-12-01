@@ -138,6 +138,10 @@ palette.empty: कोई मिलान नहीं
 tab.shell: ">_ शेल"
 
 settings.title: सेटिंग्स
+settings.appearance: "रूप"
+settings.appearance_system: "सिस्टम"
+settings.appearance_light: "हल्का"
+settings.appearance_dark: "गहरा"
 settings.language: भाषा
 settings.contribute: आपकी भाषा नहीं है? locales/en.yml को locales/<code>.yml में कॉपी करें, उसका अनुवाद करें और पुल रिक्वेस्ट भेजें।
 settings.updates: अपडेट
