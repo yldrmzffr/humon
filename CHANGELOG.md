@@ -6,6 +6,8 @@ All notable changes to humon. The format follows
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-01
+
 - Light or dark in settings, or follow the system (the default), which is
   now followed while humon is open too; it is the first thing the welcome asks
 - Settings keep their title and Close in view while scrolling, and Esc
