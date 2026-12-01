@@ -262,20 +262,25 @@ impl Humon {
                 )
             });
 
-        div()
-            .id("settings-page")
-            .flex_1()
-            .size_full()
-            .overflow_y_scroll()
-            .child(
-                div().flex().justify_center().px_6().py_8().child(
+        // Stays put while the settings scroll, so Close is always in reach.
+        let header = div()
+            .flex()
+            .justify_center()
+            .px_6()
+            .py_3()
+            .border_b_1()
+            .border_color(border)
+            .child(div().w_full().max_w(px(560.)).child(header));
+
+        div().flex_1().min_h_0().flex().flex_col().child(header).child(
+            div().id("settings-page").flex_1().min_h_0().overflow_y_scroll().child(
+                div().flex().justify_center().px_6().py_6().child(
                     div()
                         .w_full()
                         .max_w(px(560.))
                         .flex()
                         .flex_col()
                         .gap_4()
-                        .child(header)
                         .when(self.welcome, |d| d.child(welcome))
                         .child(appearance)
                         .child(language)
@@ -286,6 +291,7 @@ impl Humon {
                         .child(thanks)
                         .child(footer),
                 ),
-            )
+            ),
+        )
     }
 }

@@ -45,11 +45,7 @@ fn main() {
     // The component icons (gear, plus, chevrons...) are drawn from these SVGs.
     gpui_kit::application().with_assets(gpui_kit::assets::Assets).run(|cx| {
         gpui_kit::init(cx);
-        cx.bind_keys([
-            KeyBinding::new("cmd-k", app::QuickOpen, None),
-            KeyBinding::new("alt-up", console::view::HistoryPrev, Some(console::view::KEY_CONTEXT)),
-            KeyBinding::new("alt-down", console::view::HistoryNext, Some(console::view::KEY_CONTEXT)),
-        ]);
+        cx.bind_keys(app::key_bindings());
         let bounds = Bounds::centered(None, size(px(1280.), px(820.)), cx);
         gpui_kit::open_window(
             WindowOptions {

@@ -5,7 +5,7 @@ use std::future::Future;
 use std::sync::Arc;
 
 use gpui_kit::component::button::{Button, ButtonVariants};
-use gpui_kit::component::input::{Input, InputEvent, InputState};
+use gpui_kit::component::input::{Escape, Input, InputEvent, InputState};
 use gpui_kit::component::{ActiveTheme, Theme};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
@@ -92,6 +92,27 @@ pub struct Humon {
 }
 
 gpui_kit::actions!(humon, [QuickOpen]);
+
+/// The key context of the whole window.
+pub const KEY_CONTEXT: &str = "Humon";
+
+pub fn key_bindings() -> Vec<KeyBinding> {
+    vec![
+        KeyBinding::new("cmd-k", QuickOpen, None),
+        // Inputs bind escape too, and theirs wins while one is focused.
+        KeyBinding::new("escape", Escape, Some(KEY_CONTEXT)),
+        KeyBinding::new(
+            "alt-up",
+            crate::console::view::HistoryPrev,
+            Some(crate::console::view::KEY_CONTEXT),
+        ),
+        KeyBinding::new(
+            "alt-down",
+            crate::console::view::HistoryNext,
+            Some(crate::console::view::KEY_CONTEXT),
+        ),
+    ]
+}
 
 /// The app logo, embedded so the binary needs no files next to it.
 fn logo() -> Arc<Image> {
@@ -521,7 +542,17 @@ impl Render for Humon {
             .bg(bg)
             .text_color(fg)
             .text_size(px(crate::ui::TEXT))
+            .key_context(KEY_CONTEXT)
             .track_focus(&self.focus)
+            // Reaches here from an input only when the input had nothing to dismiss.
+            .on_action(cx.listener(|this, _: &Escape, _, cx| {
+                if this.show_settings {
+                    this.close_settings();
+                    cx.notify();
+                } else {
+                    cx.propagate();
+                }
+            }))
             .on_action(cx.listener(|this, _: &QuickOpen, window, cx| {
                 this.open_palette(window, cx);
                 cx.notify();
@@ -553,8 +584,21 @@ pub(crate) fn show_appearance(appearance: settings::Appearance, window: &mut Win
 #[cfg(test)]
 mod tests {
     // Not `super::*`: that brings in gpui's `test` macro, which shadows `#[test]`.
-    use super::{format_size, next_active, parse_color, visible_collections};
+    use super::{KEY_CONTEXT, format_size, key_bindings, next_active, parse_color, visible_collections};
     use crate::mongo::{CollKind, CollectionInfo};
+
+    #[test]
+    fn escape_outside_an_input_is_an_escape() {
+        // Inputs bind escape only while focused; the settings page closes on it anywhere.
+        use gpui_kit::component::input::Escape;
+        use gpui_kit::{KeyContext, Keymap, Keystroke};
+        let keymap = Keymap::new(key_bindings());
+        let (found, _) = keymap.bindings_for_input(
+            &[Keystroke::parse("escape").unwrap()],
+            &[KeyContext::parse(KEY_CONTEXT).unwrap()],
+        );
+        assert!(found.first().is_some_and(|b| b.action().as_any().is::<Escape>()));
+    }
 
     fn cols(names: &[&str]) -> Vec<CollectionInfo> {
         names
